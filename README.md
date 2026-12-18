@@ -44,8 +44,31 @@ Peserta:
 2. Jalankan `composer install`.
 3. Copy file `.env.example` terus rename jadi `.env`, jangan lupa sesuaikan nama database MySQL-nya.
 4. Jalankan perintah ini di terminal secara berurutan:
-```bash
+
 php artisan key:generate
 php artisan migrate --seed
 php artisan storage:link
 php artisan serve
+
+## Keamanan Aplikasi yang Diterapkan
+- **CSRF Protection:** Pakai `@csrf` di setiap form (login, register, CRUD, pendaftaran, upload bukti, logout) supaya tidak ada request palsu dari luar.
+- **Password Hashing:** Password di-hash pakai `Hash::make()` di `AuthController` saat register dan seeder.
+- **XSS Prevention:** Output data di Blade pakai `{{ }}` yang otomatis di-escape oleh Laravel.
+- **SQL Injection Prevention:** Semua query database pakai Eloquent ORM / parameter binding, bukan query mentah yang digabung manual.
+- **Mass Assignment & Rate Limiting:** Setiap model pakai `$fillable`, dan route `/login` dipasang `middleware('throttle:5,1')` biar tidak bisa di-brute force.
+
+## Catatan Debugging (Masalah & Perbaikan)
+1. **Gagal commit Git di Tugas 1**
+   - Gejala: Saat jalanin `git commit`, muncul pesan `Untracked files` dan commit batal.
+   - Penyebab: File baru belum masuk staging area karena lupa jalanin `git add .`.
+   - Perbaikan: Menjalankan `git add .` terlebih dahulu sebelum `git commit -m "..."`.
+
+2. **Error `Call to undefined method AuthController::showLogin()`**
+   - Gejala: Saat buka `/login`, muncul halaman error Internal Server Error.
+   - Penyebab: File `app/Http/Controllers/AuthController.php` masih kosong / belum tersimpan (`Ctrl + S`).
+   - Perbaikan: Mengisi lengkap method `showLogin`, `login`, `showRegister`, `register`, dan `logout`, lalu menyimpan file.
+
+3. **Halaman `/peserta/events` blank putih**
+   - Gejala: Setelah login sebagai peserta dan buka menu Daftar Seminar, layar cuma putih polos.
+   - Penyebab: File `resources/views/peserta/events/index.blade.php` belum terisi kode view Blade.
+   - Perbaikan: Mengisi file view dengan `@extends('layouts.app')` dan `@section('content')` lengkap dengan daftar event.
