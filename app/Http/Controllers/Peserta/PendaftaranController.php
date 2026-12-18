@@ -6,21 +6,32 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Pembayaran;
 use App\Models\Pendaftaran;
+use App\Models\KategoriEvent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class PendaftaranController extends Controller
 {
-    // Daftar event yang tersedia untuk peserta
-    public function listEvents()
+    
+// Daftar event yang tersedia untuk peserta (+ search & filter kategori)
+    public function listEvents(Request $request)
     {
-        $events = Event::with(['kategoriEvent', 'pendaftarans'])
-            ->where('status', 'buka')
-            ->latest()
-            ->paginate(9);
+        $query = Event::with(['kategoriEvent', 'pendaftarans'])
+            ->where('status', 'buka');
 
-        return view('peserta.events.index', compact('events'));
+        if ($request->filled('search')) {
+            $query->where('judul', 'like', '%' . $request->search . '%');
+        }
+
+        if ($request->filled('kategori')) {
+            $query->where('kategori_event_id', $request->kategori);
+        }
+
+        $events = $query->latest()->paginate(9)->withQueryString();
+        $kategoris = KategoriEvent::orderBy('nama_kategori')->get();
+
+        return view('peserta.events.index', compact('events', 'kategoris'));
     }
 
     // Proses pendaftaran event oleh peserta

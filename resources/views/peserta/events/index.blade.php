@@ -5,6 +5,26 @@
 @section('content')
 <h4 class="mb-3">Daftar Seminar Tersedia</h4>
 
+<form action="{{ route('peserta.events.index') }}" method="GET" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Cari judul seminar...">
+    </div>
+    <div class="col-md-4">
+        <select name="kategori" class="form-select">
+            <option value="">-- Semua Kategori --</option>
+            @foreach($kategoris as $kat)
+                <option value="{{ $kat->id }}" {{ request('kategori') == $kat->id ? 'selected' : '' }}>
+                    {{ $kat->nama_kategori }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">Filter</button>
+        <a href="{{ route('peserta.events.index') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
 <div class="row">
     @forelse($events as $event)
         @php

@@ -24,13 +24,23 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 // Route Admin (khusus role admin)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', function () {
-        return view('admin.dashboard');
+        $totalEvent = \App\Models\Event::count();
+        $totalPeserta = \App\Models\Peserta::count();
+        $totalPendaftaran = \App\Models\Pendaftaran::count();
+        $pendapatanValid = \App\Models\Pembayaran::where('status_verifikasi', 'valid')->sum('jumlah_bayar');
+
+        return view('admin.dashboard', compact(
+            'totalEvent',
+            'totalPeserta',
+            'totalPendaftaran',
+            'pendapatanValid'
+        ));
     })->name('dashboard');
 
     Route::resource('kategori', KategoriEventController::class);
     Route::resource('events', EventController::class);
 
-    // Verifikasi Pendaftaran & Pembayaran (nanti kita isi)
+    // Verifikasi Pendaftaran & Pembayaran
     Route::get('/pendaftarans', [PendaftaranController::class, 'adminIndex'])->name('pendaftarans.index');
     Route::post('/pembayarans/{pembayaran}/verifikasi', [PendaftaranController::class, 'verifikasi'])->name('pembayarans.verifikasi');
 });
