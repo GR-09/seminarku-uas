@@ -1,13 +1,16 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\KategoriEventController;
+use App\Http\Controllers\Admin\EventController;
+use App\Http\Controllers\Peserta\PendaftaranController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
-//Guest routes = belum login
+// Guest routes (belum login)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
@@ -15,19 +18,31 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 });
 
-//Logout = harus logi
+// Logout
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-//ashboard Admin = khusus role admin
+// Route Admin (khusus role admin)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', function () {
         return view('admin.dashboard');
     })->name('dashboard');
+
+    Route::resource('kategori', KategoriEventController::class);
+    Route::resource('events', EventController::class);
+
+    // Verifikasi Pendaftaran & Pembayaran (nanti kita isi)
+    Route::get('/pendaftarans', [PendaftaranController::class, 'adminIndex'])->name('pendaftarans.index');
+    Route::post('/pembayarans/{pembayaran}/verifikasi', [PendaftaranController::class, 'verifikasi'])->name('pembayarans.verifikasi');
 });
 
-//Dashboard Peserta = khusus role peserta
+// Route Peserta (khusus role peserta)
 Route::middleware(['auth', 'role:peserta'])->prefix('peserta')->name('peserta.')->group(function () {
     Route::get('/dashboard', function () {
         return view('peserta.dashboard');
     })->name('dashboard');
+
+    Route::get('/events', [PendaftaranController::class, 'listEvents'])->name('events.index');
+    Route::post('/events/{event}/daftar', [PendaftaranController::class, 'daftar'])->name('events.daftar');
+    Route::get('/pendaftarans', [PendaftaranController::class, 'index'])->name('pendaftarans.index');
+    Route::post('/pendaftarans/{pendaftaran}/bayar', [PendaftaranController::class, 'uploadBukti'])->name('pendaftarans.bayar');
 });
