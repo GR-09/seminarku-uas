@@ -1,58 +1,51 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SeminarKu
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Project ini dibuat untuk memenuhi tugas UAS mata kuliah Rekayasa Web.
 
-## About Laravel
+Nama: Gandhi Rusdiana
+NIM: 251011700683
+Kelas: 03SIFE005
+Prodi: S1 Sistem Informasi - Universitas Pamulang
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tentang Aplikasi
+SeminarKu adalah web sederhana pakai Laravel buat ngatur event seminar dan pendaftaran peserta. Di sini peserta bisa cari seminar, daftar, dapat kode tiket otomatis (`SMN-YYYY-XXXX`), sama upload bukti bayar. Nanti admin yang ngecek dan verifikasi pembayarannya.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur yang Dibuat
+- Login, register, logout dengan 2 role (admin dan peserta). Kalau akses halaman yang bukan haknya bakal muncul error 403.
+- Sudah pakai keamanan dasar Laravel kayak `@csrf`, hash password, dan batas percobaan login (throttle).
+- Halaman Admin:
+  - Lihat ringkasan jumlah event, peserta, pendaftaran, dan total pendapatan yang sudah valid.
+  - Tambah, edit, hapus kategori dan event seminar.
+  - Cek bukti pembayaran peserta dan ubah statusnya (Valid / Ditolak).
+- Halaman Peserta:
+  - Cari dan filter seminar berdasarkan judul atau kategori.
+  - Daftar seminar (otomatis cek sisa kuota dan biar tidak daftar dua kali di event yang sama).
+  - Dapat kode tiket otomatis setelah daftar.
+  - Upload bukti transfer (format jpg/png) dan lihat status tiket.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Relasi Tabel
+- users ke pesertas (1 to 1)
+- kategori_events ke events (1 to many)
+- events ke pendaftarans (1 to many)
+- pesertas ke pendaftarans (1 to many)
+- pendaftarans ke pembayarans (1 to 1)
 
-## Learning Laravel
+## Akun untuk Testing (Seeder)
+Admin:
+- Email: admin@seminarku.test
+- Password: password123
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Peserta:
+- Email: peserta@seminarku.test
+- Password: password123
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Cara Jalanin di Lokal
+1. Clone atau download project ini, lalu masuk ke foldernya lewat terminal.
+2. Jalankan `composer install`.
+3. Copy file `.env.example` terus rename jadi `.env`, jangan lupa sesuaikan nama database MySQL-nya.
+4. Jalankan perintah ini di terminal secara berurutan:
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
